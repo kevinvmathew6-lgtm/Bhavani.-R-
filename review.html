@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bhavani. R!!!</title>
+</head>
+<body>
+  <link rel="stylesheet" href="styles/styles.css"/>
+  <style>
+  h1 {
+  color: whitesmoke;
+  font-size: 30px;
+  text-align: center;
+  font-family: "Georgia", "Times New Roman", serif;
+  
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+  }
+  
+  p {
+  color: white;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-align: center;
+}
+  </style>
+  <h1 style="
+    margin-top: 60px;">Hello</h1>
+  <h1 style="
+    font-size: 40px;">Bhavani. R</h1>
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:#1f2933;
+  font-family: Arial, sans-serif;
+}
+
+.book-container{
+  perspective: 1600px;
+}
+
+.book{
+  width:340px;
+  height:440px;
+  position:relative;
+}
+
+.page{
+  width:100%;
+  height:100%;
+  position:absolute;
+  background:#fffdf6;
+  border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  transform-origin:left;
+  transform-style:preserve-3d;
+  transition:transform 0.9s ease;
+  padding:22px;
+  box-sizing:border-box;
+  backface-visibility:hidden;
+  line-height:1.6;
+  font-size:14px;
+  overflow:hidden;
+}
+
+.page.flipped{
+  transform:rotateY(-180deg);
+}
+
+.page h3{
+  margin:0 0 10px;
+  font-size:15px;
+  text-align:center;
+}
+
+.controls{
+  margin-top:18px;
+}
+
+button{
+  padding:10px 18px;
+  margin:0 8px;
+  border:none;
+  border-radius:6px;
+  background:#2563eb;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+
+button:disabled{
+  background:#666;
+  cursor:not-allowed;
+}
+</style>
+</head>
+
+<body>
+
+<div class="book-container">
+  <div class="book" id="book"></div>
+</div>
+
+<div class="controls">
+  <button id="prev">⬅ Prev</button>
+  <button id="next">Next ➡</button>
+</div>
+
+<script>
+const book = document.getElementById("book");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+
+const LINES_PER_PAGE = 15;
+
+/* ✨ WRITE YOUR FULL BOOK TEXT HERE ✨ */
+const bookText = `
+Hello, Bhavani!! Njan Kevin. Ith njan ninakk
+  ezhuthunna oru review aanu. Enik ith ezhthanam enn thonni. Ninne kurich okke
+  parayaan kore kaanum, angane aanallo ninte
+  character. Nalla soft character, easy aayitt
+  friend aavunnu, fantastic, paavam, talkative
+  aayitt enik thonni, ini angane thanne aano
+  ennum enikk arinjooda. Enik ni oru listener
+  aayittum thonnittund. Njan parayunnath ellaam
+  ni kettond irikkunath kondaanu njan angane
+  paranjath. Ellaavarude eduthum angane aano
+  enn ariyilla. Ninakk ariyaalo, nammal othiri
+  naalo othiri neramo talk cheyth irunnittilla, ennaalum pettan ninte eduth mindiyappo entho
+  ang friend aavaan thonni. Athukond okkeyaanu
+  ninte eduth mindaan okke verunnath, ninakk
+  ishtapedumo enn olla doubt kondaanu njan
+  eppozhum angane mindaan veraathath.
+  Ennaalum ni free aayitt irikkumbo mindaan
+  verunnathum athondaanu. Ninakk ishtapedumo
+  enn onnum enik areela, I hope you won't. Pinne,
+  ni aanenki ninte friends nte kude busy aayond
+  angne verathathum illa. Padikkana item
+  aanenki verum, ath onn. Athondaanu njan insta
+  lu chat cheyyane. Chila samayam nokkiyaa ni
+  ottakk okke irikkane kaanam. IDK why?
+  Choikkaanum ninnillaa. Pinne, ni oraale
+  padippikkunnathum sredhichittund. Aara enn
+  njan eduth parayandallo, just like a teacher. Enik
+  ath kozhppam illaatheyum thonni. Anganee
+  ellaarkum thonnatholl. Ninte edth Aman okke
+  verumbo enik veranam enn thonnum but verilla,
+  enthelum ookk kittum enn pedich. Luck indel
+  kittillaa. Ath angane onn, pinne ni pedikkanda
+  njan oru interruption aayi verummen, ninakk
+  njan ninnod mindiyaal kozhappam illaa enn
+  indenkil maathrame njan mindollu, allenki
+  never. Pinne prethekich parayaan illa, ni
+  padikkum nalla pole, baaki ollavare nallapole
+  padippikkum, friendly aanu, talkative aanu,
+  angane oruthi aanu nii. Pinne exam okke
+  nallapole ezhthanam, SSLC main aayond
+  parayuvaa, full A+ must aanu. 
+  Appo all the best!!
+`;
+
+let pages = [];
+let current = 0;
+
+function generateBook(){
+  book.innerHTML = "";
+
+  const lines = bookText.trim().split("\n");
+
+  for(let i = 0; i < lines.length; i += LINES_PER_PAGE){
+    pages.push(
+      lines.slice(i, i + LINES_PER_PAGE).join("<br>")
+    );
+  }
+
+  pages.forEach((text, i)=>{
+    const page = document.createElement("div");
+    page.className = "page";
+    page.style.zIndex = pages.length - i;
+    page.innerHTML = `
+      <h3>Page ${i + 1}</h3>
+      ${text}
+    `;
+    book.appendChild(page);
+  });
+
+  updateButtons();
+}
+
+function updateButtons(){
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === pages.length;
+}
+
+nextBtn.onclick = () => {
+  const page = book.children[current];
+  if(page){
+    page.classList.add("flipped");
+    current++;
+    updateButtons();
+  }
+};
+
+prevBtn.onclick = () => {
+  current--;
+  const page = book.children[current];
+  if(page){
+    page.classList.remove("flipped");
+    updateButtons();
+  }
+};
+
+generateBook();
+</script>
+  <p>Thanks for reading this review!! Hope you will like it.</p>
+</body>
+</html>
+</body>
+</html>
